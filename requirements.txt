@@ -1,0 +1,42 @@
+# Web framework
+fastapi==0.115.6
+uvicorn[standard]==0.32.1
+
+# OR-Tools — VRPTW solver
+ortools==9.11.4210
+
+# OpenAI API — LLM for constraint parsing and route summaries
+openai==1.58.1
+
+# Redis — job queue + caching
+redis==5.2.1
+
+# HTTP client — for Mapbox, traffic, weather API calls
+httpx==0.28.1
+
+# Data validation
+pydantic==2.10.4
+pydantic-settings==2.7.0
+
+# Environment variables
+python-dotenv==1.0.1
+
+# Geospatial utilities
+geopy==2.4.1
+shapely==2.0.6
+
+# Async support
+anyio==4.7.0
+
+# Logging / observability
+structlog==24.4.0
+sentry-sdk[fastapi]==2.19.2
+
+# Testing
+pytest==8.3.4
+pytest-asyncio==0.24.0
+pytest-cov==6.0.0
+
+# Linting / type checking (dev)
+ruff==0.8.4
+mypy==1.14.0
