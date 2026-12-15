@@ -8,3 +8,49 @@ wheels/
 
 # Virtual environments
 .venv
+/fleetflow/
+
+# Python tooling caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+venv/
+env/
+
+# Node / JS
+node_modules/
+.pnpm-store/
+.turbo/
+*.tsbuildinfo
+coverage/
+.vite/
+.next/
+npm-debug.log*
+pnpm-debug.log*
+
+# Environment files / secrets (keep examples)
+.env
+.env.*
+!.env.example
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+crash.log
+
+# Logs
+*.log
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
