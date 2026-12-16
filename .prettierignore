@@ -1,0 +1,12 @@
+# Lockfile and generated output
+pnpm-lock.yaml
+dist/
+build/
+coverage/
+
+# Hand-formatted docs
+*.md
+
+# Python service and tooling
+services/route-engine/
+.venv/

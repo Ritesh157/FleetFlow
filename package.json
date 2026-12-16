@@ -5,16 +5,23 @@
   "description": "AI-powered logistics route optimizer",
   "packageManager": "pnpm@12.29.0",
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "scripts": {
     "dev": "pnpm -r --parallel --if-present dev",
     "build": "pnpm -r --if-present build",
     "test": "pnpm -r --if-present test",
     "lint": "pnpm -r --if-present lint",
-    "typecheck": "pnpm -r --if-present typecheck"
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint:fix": "pnpm -r --if-present lint --fix",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "devDependencies": {
+    "@fleetflow/eslint-config": "workspace:*",
+    "eslint": "^10.17.0",
+    "prettier": "^3.10.3",
     "typescript": "^5.6.3"
-  }
+  },
+  "prettier": "@fleetflow/eslint-config/prettier"
 }

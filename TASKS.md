@@ -19,7 +19,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 |------|--------|--------|
 | P1-1 · Monorepo init — pnpm workspaces, root `package.json`, `tsconfig` base | `feature/monorepo-scaffold` | Completed ✅ |
 | P1-2 · Docker Compose for local dev (MongoDB 7 + Redis 7) | `feature/docker-compose-local` | Completed ✅ |
-| P1-3 · ESLint + Prettier config shared across all JS/TS packages | `feature/eslint-prettier-config` | Pending ❌ |
+| P1-3 · ESLint + Prettier config shared across all JS/TS packages | `feature/eslint-prettier-config` | Completed ✅ |
 | P1-4 · `.env.example` files for `api`, `web`, and `route-engine` | `feature/env-examples` | Pending ❌ |
 
 ---
@@ -253,7 +253,7 @@ Phases 3, 4, and 5 start together once Phase 2 merges. Phase 7 waits only on Pha
 
 | Phase | Name | Tasks | Completed |
 |-------|------|-------|-----------|
-| 1 | Project scaffold and runtime skeleton | 4 | 0 |
+| 1 | Project scaffold and runtime skeleton | 4 | 3 |
 | 2 | Shared types and API contract | 3 | 0 |
 | 3 | Database layer | 4 | 0 |
 | 4 | Auth and identity | 4 | 0 |
@@ -267,4 +267,4 @@ Phases 3, 4, and 5 start together once Phase 2 merges. Phase 7 waits only on Pha
 | 12 | Driver interface | 3 | 0 |
 | 13 | Testing and quality | 5 | 0 |
 | 14 | DevOps and delivery | 5 | 0 |
-| **Total** | | **54** | **0** |
+| **Total** | | **54** | **3** |

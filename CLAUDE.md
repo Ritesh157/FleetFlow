@@ -12,6 +12,7 @@ fleetflow/
 ├── services/
 │   └── route-engine/ # Python + FastAPI AI route optimizer
 ├── packages/
+│   ├── eslint-config/ # Shared ESLint + Prettier config
 │   └── shared/       # Shared TypeScript types + OpenAPI spec
 └── docker-compose.yml
 ```
@@ -30,7 +31,7 @@ fleetflow/
 ## Local dev setup
 
 ```bash
-# Prerequisites: Node 20+, pnpm, Python 3.11+, Docker
+# Prerequisites: Node 20.19+, pnpm, Python 3.11+, Docker
 cp apps/api/.env.example apps/api/.env
 cp apps/web/.env.example apps/web/.env
 cp services/route-engine/.env.example services/route-engine/.env
@@ -60,6 +61,8 @@ cd services/route-engine && pytest  # Python tests
 
 # Quality
 pnpm lint                     # ESLint across all JS/TS
+pnpm lint:fix                 # ESLint with autofix
+pnpm format                   # Prettier write (format:check to verify only)
 pnpm typecheck                # tsc --noEmit across all packages
 cd services/route-engine && ruff check . && mypy .
 
