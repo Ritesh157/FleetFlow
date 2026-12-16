@@ -18,7 +18,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 | Task | Branch | Status |
 |------|--------|--------|
 | P1-1 · Monorepo init — pnpm workspaces, root `package.json`, `tsconfig` base | `feature/monorepo-scaffold` | Completed ✅ |
-| P1-2 · Docker Compose for local dev (MongoDB 7 + Redis 7) | `feature/docker-compose-local` | Pending ❌ |
+| P1-2 · Docker Compose for local dev (MongoDB 7 + Redis 7) | `feature/docker-compose-local` | Completed ✅ |
 | P1-3 · ESLint + Prettier config shared across all JS/TS packages | `feature/eslint-prettier-config` | Pending ❌ |
 | P1-4 · `.env.example` files for `api`, `web`, and `route-engine` | `feature/env-examples` | Pending ❌ |
 
