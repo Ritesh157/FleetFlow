@@ -1,6 +1,5 @@
+import type { UserRole } from '../roles';
 import type { ObjectIdString, Timestamps } from './common';
-
-export type UserRole = 'admin' | 'dispatcher' | 'driver';
 
 /** A user as returned by the API. It never carries password data. */
 export interface User extends Timestamps {
