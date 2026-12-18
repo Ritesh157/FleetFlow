@@ -1,0 +1,445 @@
+# FleetFlow API contract.
+# This is a skeleton: paths, methods, auth and the error shape are defined here.
+# Request and response schemas are added by the task that implements each endpoint.
+openapi: 3.1.0
+
+info:
+  title: FleetFlow API
+  version: 0.1.0
+  description: AI-powered logistics route optimizer.
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+
+servers:
+  - url: /api/v1
+
+# Every operation requires an access token unless it sets `security: []`.
+security:
+  - bearerAuth: []
+
+tags:
+  - name: health
+    description: Service status
+  - name: auth
+    description: Sign-in, tokens and account recovery
+  - name: companies
+    description: Company (tenant) settings
+  - name: users
+    description: User management
+  - name: vehicles
+    description: Fleet vehicles
+  - name: drivers
+    description: Driver profiles
+  - name: routes
+    description: Route plans, generation and export
+  - name: deliveries
+    description: Delivery stops
+  - name: driver-position
+    description: Live driver location
+  - name: analytics
+    description: Dispatcher analytics
+  - name: notifications
+    description: Route change, delay and incident alerts
+
+paths:
+  /health:
+    get:
+      tags: [health]
+      operationId: getHealth
+      summary: Check that the API is running
+      security: []
+      responses:
+        '200': { description: The API is healthy }
+        '4XX': { $ref: '#/components/responses/Error' }
+        default: { $ref: '#/components/responses/Error' }
+
+  /auth/register:
+    post:
+      tags: [auth]
+      operationId: register
+      summary: Create an account
+      security: []
+      responses:
+        '201': { description: Account created }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/login:
+    post:
+      tags: [auth]
+      operationId: login
+      summary: Sign in with email and password
+      security: []
+      responses:
+        '200': { description: Tokens issued }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/refresh:
+    post:
+      tags: [auth]
+      operationId: refreshTokens
+      summary: Exchange a refresh token for a new token pair
+      security: []
+      responses:
+        '200': { description: Tokens issued }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/logout:
+    post:
+      tags: [auth]
+      operationId: logout
+      summary: Revoke the refresh token
+      responses:
+        '204': { description: Signed out }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/me:
+    get:
+      tags: [auth]
+      operationId: getProfile
+      summary: Get the signed-in user
+      responses:
+        '200': { description: Current user }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/password/forgot:
+    post:
+      tags: [auth]
+      operationId: requestPasswordReset
+      summary: Send a password reset email
+      security: []
+      responses:
+        '202': { description: Request accepted }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/password/reset:
+    post:
+      tags: [auth]
+      operationId: resetPassword
+      summary: Set a new password using a reset token
+      security: []
+      responses:
+        '204': { description: Password changed }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/google:
+    get:
+      tags: [auth]
+      operationId: startGoogleSignIn
+      summary: Redirect to Google sign-in
+      security: []
+      responses:
+        '302': { description: Redirect to Google }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /auth/google/callback:
+    get:
+      tags: [auth]
+      operationId: completeGoogleSignIn
+      summary: Exchange the Google code for a FleetFlow token pair
+      security: []
+      responses:
+        '200': { description: Tokens issued }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /companies:
+    post:
+      tags: [companies]
+      operationId: createCompany
+      summary: Create a company
+      responses:
+        '201': { description: Company created }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /companies/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [companies]
+      operationId: getCompany
+      summary: Get a company
+      responses:
+        '200': { description: The company }
+        '4XX': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [companies]
+      operationId: updateCompany
+      summary: Update company settings
+      responses:
+        '200': { description: Company updated }
+        '4XX': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [companies]
+      operationId: deleteCompany
+      summary: Delete a company
+      responses:
+        '204': { description: Company deleted }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /users:
+    get:
+      tags: [users]
+      operationId: listUsers
+      summary: List users
+      responses:
+        '200': { description: Users in the company }
+        '4XX': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [users]
+      operationId: createUser
+      summary: Create a user
+      responses:
+        '201': { description: User created }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [users]
+      operationId: getUser
+      summary: Get a user
+      responses:
+        '200': { description: The user }
+        '4XX': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [users]
+      operationId: updateUser
+      summary: Update a user
+      responses:
+        '200': { description: User updated }
+        '4XX': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [users]
+      operationId: deleteUser
+      summary: Delete a user
+      responses:
+        '204': { description: User deleted }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /vehicles:
+    get:
+      tags: [vehicles]
+      operationId: listVehicles
+      summary: List vehicles
+      responses:
+        '200': { description: Vehicles in the company }
+        '4XX': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [vehicles]
+      operationId: createVehicle
+      summary: Create a vehicle
+      responses:
+        '201': { description: Vehicle created }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /vehicles/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [vehicles]
+      operationId: getVehicle
+      summary: Get a vehicle
+      responses:
+        '200': { description: The vehicle }
+        '4XX': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [vehicles]
+      operationId: updateVehicle
+      summary: Update a vehicle
+      responses:
+        '200': { description: Vehicle updated }
+        '4XX': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [vehicles]
+      operationId: deleteVehicle
+      summary: Delete a vehicle
+      responses:
+        '204': { description: Vehicle deleted }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /drivers:
+    get:
+      tags: [drivers]
+      operationId: listDrivers
+      summary: List drivers
+      responses:
+        '200': { description: Drivers in the company }
+        '4XX': { $ref: '#/components/responses/Error' }
+    post:
+      tags: [drivers]
+      operationId: createDriver
+      summary: Create a driver profile
+      responses:
+        '201': { description: Driver created }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /drivers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [drivers]
+      operationId: getDriver
+      summary: Get a driver
+      responses:
+        '200': { description: The driver }
+        '4XX': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [drivers]
+      operationId: updateDriver
+      summary: Update a driver
+      responses:
+        '200': { description: Driver updated }
+        '4XX': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [drivers]
+      operationId: deleteDriver
+      summary: Delete a driver profile
+      responses:
+        '204': { description: Driver deleted }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /routes:
+    get:
+      tags: [routes]
+      operationId: listRoutes
+      summary: List route plans
+      description: Drivers see only the routes assigned to them.
+      responses:
+        '200': { description: Route plans }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /routes/generate:
+    post:
+      tags: [routes]
+      operationId: generateRoute
+      summary: Queue an optimized route generation job
+      responses:
+        '202':
+          description: Job queued
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/JobAccepted' }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /routes/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [routes]
+      operationId: getRoute
+      summary: Get a route plan and its generation status
+      responses:
+        '200': { description: The route plan }
+        '4XX': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [routes]
+      operationId: updateRoute
+      summary: Edit a route plan, reorder stops or assign a driver and vehicle
+      responses:
+        '200': { description: Route plan updated }
+        '4XX': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [routes]
+      operationId: deleteRoute
+      summary: Delete a route plan
+      responses:
+        '204': { description: Route plan deleted }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /routes/{id}/export:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [routes]
+      operationId: exportRoute
+      summary: Export a route schedule
+      parameters:
+        - name: format
+          in: query
+          required: true
+          schema: { type: string, enum: [pdf, csv, ical] }
+      responses:
+        '200': { description: The exported file }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /deliveries/{id}/status:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [deliveries]
+      operationId: updateDeliveryStatus
+      summary: Update the status of a delivery
+      responses:
+        '200': { description: Status updated }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /driver/position:
+    post:
+      tags: [driver-position]
+      operationId: reportDriverPosition
+      summary: Report the signed-in driver's current position
+      responses:
+        '204': { description: Position recorded }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /analytics/summary:
+    get:
+      tags: [analytics]
+      operationId: getAnalyticsSummary
+      summary: Get completion rate, stops per route and on-time percentage
+      responses:
+        '200': { description: Analytics summary }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+  /notifications:
+    get:
+      tags: [notifications]
+      operationId: listNotifications
+      summary: List notifications for the signed-in user
+      responses:
+        '200': { description: Notifications }
+        '4XX': { $ref: '#/components/responses/Error' }
+  /notifications/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    patch:
+      tags: [notifications]
+      operationId: updateNotification
+      summary: Mark a notification as read
+      responses:
+        '200': { description: Notification updated }
+        '4XX': { $ref: '#/components/responses/Error' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      description: MongoDB ObjectId
+      schema: { $ref: '#/components/schemas/ObjectId' }
+
+  responses:
+    Error:
+      description: Request failed
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+
+  schemas:
+    ObjectId:
+      type: string
+      pattern: '^[a-fA-F0-9]{24}$'
+
+    Error:
+      type: object
+      required: [error, code]
+      properties:
+        error:
+          type: string
+          description: Human-readable message
+        code:
+          type: string
+          description: Machine-readable code, for example FORBIDDEN
+        details:
+          type: object
+          additionalProperties: true
+
+    JobAccepted:
+      type: object
+      required: [jobId]
+      properties:
+        jobId:
+          type: string

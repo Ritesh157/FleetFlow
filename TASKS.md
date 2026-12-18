@@ -32,7 +32,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 | Task | Branch | Status |
 |------|--------|--------|
 | P2-1 · `packages/shared` — core TypeScript types (Company, User, Vehicle, Driver, RoutePlan, Delivery) | `feature/shared-types` | Completed ✅ |
-| P2-2 · OpenAPI spec skeleton in `packages/shared/openapi.yaml` | `feature/openapi-spec` | Pending ❌ |
+| P2-2 · OpenAPI spec skeleton in `packages/shared/openapi.yaml` | `feature/openapi-spec` | Completed ✅ |
 | P2-3 · Role and permission enums (`admin`, `dispatcher`, `driver`) | `feature/role-enums` | Pending ❌ |
 
 ---
@@ -254,7 +254,7 @@ Phases 3, 4, and 5 start together once Phase 2 merges. Phase 7 waits only on Pha
 | Phase | Name | Tasks | Completed |
 |-------|------|-------|-----------|
 | 1 | Project scaffold and runtime skeleton | 4 | 4 |
-| 2 | Shared types and API contract | 3 | 1 |
+| 2 | Shared types and API contract | 3 | 2 |
 | 3 | Database layer | 4 | 0 |
 | 4 | Auth and identity | 4 | 0 |
 | 5 | Route engine core | 4 | 0 |
@@ -267,4 +267,4 @@ Phases 3, 4, and 5 start together once Phase 2 merges. Phase 7 waits only on Pha
 | 12 | Driver interface | 3 | 0 |
 | 13 | Testing and quality | 5 | 0 |
 | 14 | DevOps and delivery | 5 | 0 |
-| **Total** | | **54** | **5** |
+| **Total** | | **54** | **6** |
