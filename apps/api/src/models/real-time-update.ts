@@ -1,6 +1,6 @@
 import { model, Schema } from 'mongoose';
 
-import { companyIdField } from './common';
+import { companyIdField, RETENTION_SECONDS } from './common';
 
 /** Traffic and weather conditions recorded for a route. */
 const realTimeUpdateSchema = new Schema(
@@ -16,5 +16,7 @@ const realTimeUpdateSchema = new Schema(
 );
 
 realTimeUpdateSchema.index({ companyId: 1, routePlanId: 1, timestamp: -1 });
+// MongoDB deletes each update 30 days after its timestamp.
+realTimeUpdateSchema.index({ timestamp: 1 }, { expireAfterSeconds: RETENTION_SECONDS });
 
 export const RealTimeUpdateModel = model('RealTimeUpdate', realTimeUpdateSchema);

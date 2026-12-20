@@ -48,3 +48,6 @@ export const geoPointSchema = new Schema(
   } satisfies Fields<GeoPoint>,
   { _id: false },
 );
+
+/** How long position and condition records are kept: 30 days. */
+export const RETENTION_SECONDS = 30 * 24 * 60 * 60;
