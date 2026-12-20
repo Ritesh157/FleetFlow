@@ -4,6 +4,7 @@ export { DriverModel } from './driver';
 export { DriverPositionModel } from './driver-position';
 export { NotificationModel } from './notification';
 export { RealTimeUpdateModel } from './real-time-update';
-export { RoutePlanModel } from './route-plan';
+export { findRoutePlansNear, RoutePlanModel } from './route-plan';
+export type { NearbyRoutePlan, NearbyRoutePlanOptions } from './route-plan';
 export { UserModel } from './user';
 export { VehicleModel } from './vehicle';
