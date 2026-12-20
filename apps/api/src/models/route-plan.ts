@@ -1,7 +1,8 @@
-import { model, Schema } from 'mongoose';
+import { model, Schema, Types } from 'mongoose';
 
 import type {
   Delivery,
+  GeoPoint,
   DeliveryPriority,
   DeliveryStatus,
   PackageDetails,
@@ -102,5 +103,49 @@ const routePlanSchema = new Schema(
 
 routePlanSchema.index({ companyId: 1, status: 1, createdAt: -1 });
 routePlanSchema.index({ companyId: 1, driverId: 1, status: 1 });
+// Geo queries on stop locations. The array path covers every embedded delivery.
+routePlanSchema.index({ 'deliveries.location': '2dsphere' });
 
 export const RoutePlanModel = model('RoutePlan', routePlanSchema);
+
+export interface NearbyRoutePlanOptions {
+  /** Ignore stops farther away than this. */
+  maxDistanceMeters?: number;
+  limit?: number;
+}
+
+export interface NearbyRoutePlan {
+  _id: Types.ObjectId;
+  /** Metres from the search point to this plan's closest stop. */
+  distanceMeters: number;
+  /** The stop that distance was measured to. */
+  nearestStop: GeoPoint;
+}
+
+/**
+ * Finds a company's route plans that have a stop near `point`, closest first.
+ * `companyId` is a required argument and filters the search itself, so a query
+ * cannot cross tenants.
+ */
+export function findRoutePlansNear(
+  companyId: Types.ObjectId | string,
+  point: GeoPoint,
+  { maxDistanceMeters, limit = 20 }: NearbyRoutePlanOptions = {},
+): Promise<NearbyRoutePlan[]> {
+  return RoutePlanModel.aggregate<NearbyRoutePlan>([
+    {
+      // $geoNear must be the first stage; the tenant filter goes inside it.
+      $geoNear: {
+        near: point,
+        key: 'deliveries.location',
+        distanceField: 'distanceMeters',
+        includeLocs: 'nearestStop',
+        spherical: true,
+        ...(maxDistanceMeters === undefined ? {} : { maxDistance: maxDistanceMeters }),
+        query: { companyId: new Types.ObjectId(companyId) },
+      },
+    },
+    { $limit: limit },
+    { $project: { distanceMeters: 1, nearestStop: 1 } },
+  ]);
+}
