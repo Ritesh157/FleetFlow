@@ -47,7 +47,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 | P3-1 · Mongoose schemas for all 9 collections with `companyId` indexes | `feature/mongoose-schemas` | Completed ✅ |
 | P3-2 · TTL indexes on `driverPositions` and `realTimeUpdates` (30-day expiry) | `feature/ttl-indexes` | Completed ✅ |
 | P3-3 · 2dsphere index on `deliveries[].location` for geo queries | `feature/geo-indexes` | Completed ✅ |
-| P3-4 · Database seed script and demo bootstrap data | `feature/db-seed-bootstrap` | Pending ❌ |
+| P3-4 · Database seed script and demo bootstrap data | `feature/db-seed-bootstrap` | Completed ✅ |
 
 ---
 
@@ -255,7 +255,7 @@ Phases 3, 4, and 5 start together once Phase 2 merges. Phase 7 waits only on Pha
 |-------|------|-------|-----------|
 | 1 | Project scaffold and runtime skeleton | 4 | 4 |
 | 2 | Shared types and API contract | 3 | 3 |
-| 3 | Database layer | 4 | 3 |
+| 3 | Database layer | 4 | 4 |
 | 4 | Auth and identity | 4 | 0 |
 | 5 | Route engine core | 4 | 0 |
 | 6 | LLM and AI layer | 3 | 0 |
@@ -267,4 +267,4 @@ Phases 3, 4, and 5 start together once Phase 2 merges. Phase 7 waits only on Pha
 | 12 | Driver interface | 3 | 0 |
 | 13 | Testing and quality | 5 | 0 |
 | 14 | DevOps and delivery | 5 | 0 |
-| **Total** | | **54** | **10** |
+| **Total** | | **54** | **11** |
