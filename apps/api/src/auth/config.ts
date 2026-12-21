@@ -5,8 +5,8 @@ export interface TokenConfig {
   refreshTtlSeconds: number;
 }
 
-export const ACCESS_TTL_SECONDS = 15 * 60;    // 15-minute
-export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60;  // 7-days
+export const ACCESS_TTL_SECONDS = 15 * 60; // 15-minute
+export const REFRESH_TTL_SECONDS = 7 * 24 * 60 * 60; // 7-days
 
 /** RFC 7518 requires an HS256 key of at least 256 bits. */
 const MIN_SECRET_LENGTH = 32;

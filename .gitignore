@@ -34,6 +34,8 @@ pnpm-debug.log*
 .env
 .env.*
 !.env.example
+# Credentials file downloaded from Google Cloud Console
+client_secret*.json
 
 # Terraform
 .terraform/
