@@ -2,7 +2,14 @@ export { ACCESS_TTL_SECONDS, loadTokenConfig, REFRESH_TTL_SECONDS } from './conf
 export type { TokenConfig } from './config';
 export { AuthError } from './errors';
 export type { AuthErrorCode } from './errors';
-export { findUserSubject } from './find-subject';
+export { findUserSubject, findUserSubjectByEmail } from './find-subject';
+export type { FindSubjectByEmail } from './find-subject';
+export { createGoogleClient } from './google-client';
+export type { GoogleClient, GoogleProfile } from './google-client';
+export { loadGoogleConfig } from './google-config';
+export type { GoogleConfig } from './google-config';
+export { createGoogleAuthRouter } from './google-routes';
+export type { GoogleRouterDeps } from './google-routes';
 export { createTokenService } from './token-service';
 export type {
   FindSubject,
