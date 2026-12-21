@@ -10,7 +10,7 @@ export { loadGoogleConfig } from './google-config';
 export type { GoogleConfig } from './google-config';
 export { createGoogleAuthRouter } from './google-routes';
 export type { GoogleRouterDeps } from './google-routes';
-export { authenticate, requireRole } from './middleware';
+export { authenticate, protect, requireRole, requireTenant } from './middleware';
 export { createTokenService } from './token-service';
 export type {
   FindSubject,
