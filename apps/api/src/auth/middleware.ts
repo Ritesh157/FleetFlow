@@ -10,6 +10,8 @@ declare global {
     interface Request {
       /** Set by `authenticate` from a verified access token. */
       auth?: TokenSubject;
+      /** Set by `requireTenant`. Controllers must read the company from here, never from the token or body. */
+      companyId?: string;
     }
   }
 }
@@ -57,4 +59,30 @@ export function requireRole(...roles: UserRole[]): RequestHandler {
     }
     next();
   };
+}
+
+/**
+ * Tenant isolation: copies the company from the verified token onto `req.companyId`.
+ * Must run after `authenticate` and before every controller. 401 if there is no company.
+ */
+export const requireTenant: RequestHandler = (req, res, next) => {
+  const companyId = req.auth?.companyId;
+  if (!companyId) {
+    reject(res, 401, 'Company could not be determined.', 'UNAUTHENTICATED');
+    return;
+  }
+  req.companyId = companyId;
+  next();
+};
+
+/**
+ * The full chain for a protected route: authenticate, attach the tenant, then check roles
+ * (when any are given). Mount it ahead of every controller.
+ */
+export function protect(
+  tokens: Pick<TokenService, 'verifyAccess'>,
+  ...roles: UserRole[]
+): RequestHandler[] {
+  const chain = [authenticate(tokens), requireTenant];
+  return roles.length > 0 ? [...chain, requireRole(...roles)] : chain;
 }

@@ -1,9 +1,9 @@
-import express from 'express';
+import express, { type Request, type Response } from 'express';
 import request from 'supertest';
 
 import { UserRole } from '@fleetflow/shared';
 import { AuthError } from './errors';
-import { authenticate, requireRole } from './middleware';
+import { authenticate, protect, requireRole, requireTenant } from './middleware';
 
 const verifyAccess = jest.fn((token: string) => {
   if (token === 'expired') throw new AuthError('TOKEN_EXPIRED', 'Token has expired.');
@@ -63,5 +63,47 @@ describe('requireRole', () => {
     none.use(authenticate({ verifyAccess }));
     none.get('/x', requireRole(), (_req, res) => void res.end());
     await request(none).get('/x').set(bearer(UserRole.Admin)).expect(403);
+  });
+});
+
+describe('requireTenant', () => {
+  it('attaches companyId from the token', async () => {
+    const a = express();
+    a.use(authenticate({ verifyAccess }), requireTenant);
+    a.get('/x', (req, res) => void res.json({ companyId: req.companyId }));
+    const res = await request(a).get('/x').set(bearer(UserRole.Driver)).expect(200);
+    expect(res.body).toEqual({ companyId: 'c1' });
+  });
+
+  it('returns 401 when the token has no company', async () => {
+    const a = express();
+    a.use(
+      authenticate({ verifyAccess: () => ({ userId: 'u1', companyId: '', role: UserRole.Admin }) }),
+      requireTenant,
+    );
+    a.get('/x', (_req, res) => void res.end());
+    await request(a).get('/x').set(bearer('any')).expect(401);
+  });
+
+  it('returns 401 when nobody authenticated', async () => {
+    const a = express();
+    a.get('/x', requireTenant, (_req, res) => void res.end());
+    await request(a).get('/x').expect(401);
+  });
+});
+
+describe('protect', () => {
+  const a = express();
+  a.get('/open', protect({ verifyAccess }), (req: Request, res: Response) => void res.json({ c: req.companyId }));
+  a.get('/admin', protect({ verifyAccess }, UserRole.Admin), (_req: Request, res: Response) => void res.end());
+
+  it('sets the tenant with no role restriction', async () => {
+    await request(a).get('/open').set(bearer(UserRole.Driver)).expect(200);
+    await request(a).get('/open').expect(401);
+  });
+
+  it('also enforces roles when given', async () => {
+    await request(a).get('/admin').set(bearer(UserRole.Driver)).expect(403);
+    await request(a).get('/admin').set(bearer(UserRole.Admin)).expect(200);
   });
 });
