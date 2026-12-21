@@ -58,7 +58,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 
 | Task | Branch | Status |
 |------|--------|--------|
-| P4-1 · JWT access + refresh token service | `feature/jwt-tokens` | Pending ❌ |
+| P4-1 · JWT access + refresh token service | `feature/jwt-tokens` | Completed ✅ |
 | P4-2 · Google OAuth2 integration | `feature/google-oauth` | Pending ❌ |
 | P4-3 · `require_role` middleware for `admin`, `dispatcher`, `driver` | `feature/rbac-middleware` | Pending ❌ |
 | P4-4 · `companyId` tenant-isolation middleware (enforced before all controllers) | `feature/tenant-middleware` | Pending ❌ |
