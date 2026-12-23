@@ -1,23 +1,14 @@
 import random
 import time
-from typing import Any
 
 from fastapi.testclient import TestClient
 
-from app.schemas import OptimizeRequest
 from app.solver import solve
 from main import app
+from tests.helpers import DEFAULT_VEHICLE, make_request, pt
 
-DEPOT = {"type": "Point", "coordinates": [77.2090, 28.6139]}
-VEHICLE = {"id": "v1", "capacityKg": 1000, "startLocation": DEPOT}
-
-
-def pt(lng: float, lat: float) -> dict[str, Any]:
-    return {"type": "Point", "coordinates": [lng, lat]}
-
-
-def make(stops: list[dict[str, Any]], **kw: Any) -> OptimizeRequest:
-    return OptimizeRequest.model_validate({"stops": stops, "vehicle": VEHICLE, **kw})
+VEHICLE = DEFAULT_VEHICLE
+make = make_request
 
 
 def test_orders_stops_along_a_line() -> None:
@@ -31,10 +22,16 @@ def test_orders_stops_along_a_line() -> None:
 
 
 def test_time_windows_force_order() -> None:
-    far = {"id": "far", "location": pt(77.30, 28.6139),
-           "timeWindow": {"start": "2026-01-01T08:00:00Z", "end": "2026-01-01T09:00:00Z"}}
-    near = {"id": "near", "location": pt(77.22, 28.6139),
-            "timeWindow": {"start": "2026-01-01T11:00:00Z", "end": "2026-01-01T12:00:00Z"}}
+    far = {
+        "id": "far",
+        "location": pt(77.30, 28.6139),
+        "timeWindow": {"start": "2026-01-01T08:00:00Z", "end": "2026-01-01T09:00:00Z"},
+    }
+    near = {
+        "id": "near",
+        "location": pt(77.22, 28.6139),
+        "timeWindow": {"start": "2026-01-01T11:00:00Z", "end": "2026-01-01T12:00:00Z"},
+    }
     res = solve(make([near, far], departAt="2026-01-01T08:00:00Z"), time_limit_s=1)
     assert [r.delivery_id for r in res.route] == ["far", "near"]
     assert all(r.eta is not None for r in res.route)
@@ -51,8 +48,13 @@ def test_over_capacity_stop_is_unassigned() -> None:
 
 
 def test_expired_window_is_unassigned() -> None:
-    stops = [{"id": "late", "location": pt(77.22, 28.61),
-              "timeWindow": {"start": "2026-01-01T06:00:00Z", "end": "2026-01-01T07:00:00Z"}}]
+    stops = [
+        {
+            "id": "late",
+            "location": pt(77.22, 28.61),
+            "timeWindow": {"start": "2026-01-01T06:00:00Z", "end": "2026-01-01T07:00:00Z"},
+        }
+    ]
     res = solve(make(stops, departAt="2026-01-01T08:00:00Z"), time_limit_s=1)
     assert res.unassigned == ["late"]
 

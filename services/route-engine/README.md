@@ -6,7 +6,7 @@ Python + FastAPI AI route optimizer (OR-Tools VRPTW). Not a pnpm workspace membe
 python -m venv .venv && source .venv/Scripts/activate   # Windows Git Bash; use .venv/bin/activate on macOS/Linux
 pip install -r requirements-dev.txt
 uvicorn main:app --reload      # http://localhost:8000/health, docs at /docs
-pytest
+pytest                        # add --cov for coverage
 ruff check . && mypy .
 ```
 
