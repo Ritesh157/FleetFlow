@@ -72,7 +72,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 
 | Task | Branch | Status |
 |------|--------|--------|
-| P5-1 · FastAPI app skeleton, Pydantic schemas, health endpoint | `feature/route-engine-scaffold` | Pending ❌ |
+| P5-1 · FastAPI app skeleton, Pydantic schemas, health endpoint | `feature/route-engine-scaffold` | Completed ✅ |
 | P5-2 · OR-Tools VRPTW solver integration (<10s for 100 stops) | `feature/ortools-vrptw-solver` | Pending ❌ |
 | P5-3 · Fallback chain: greedy nearest-neighbour → last known good route | `feature/solver-fallback-chain` | Pending ❌ |
 | P5-4 · pytest harness for solver — unit tests with fixture stop sets | `feature/solver-unit-tests` | Pending ❌ |

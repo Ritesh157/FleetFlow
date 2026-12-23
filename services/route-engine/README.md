@@ -1,3 +1,13 @@
 # route-engine
 
-Python + FastAPI AI route optimizer (OR-Tools VRPTW). Scaffolded in a later task; not a pnpm workspace member.
+Python + FastAPI AI route optimizer (OR-Tools VRPTW). Not a pnpm workspace member.
+
+```bash
+python -m venv .venv && source .venv/Scripts/activate   # Windows Git Bash; use .venv/bin/activate on macOS/Linux
+pip install -r requirements-dev.txt
+uvicorn main:app --reload      # http://localhost:8000/health, docs at /docs
+pytest
+ruff check . && mypy .
+```
+
+Layout: `main.py` (app), `app/schemas.py` (Pydantic models), `app/routers/` (endpoints), `app/config.py` (env settings).
