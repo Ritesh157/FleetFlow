@@ -10,4 +10,4 @@ pytest
 ruff check . && mypy .
 ```
 
-Layout: `main.py` (app), `app/schemas.py` (Pydantic models), `app/routers/` (endpoints), `app/config.py` (env settings).
+Layout: `main.py` (app), `app/schemas.py` (Pydantic models), `app/solver.py` (OR-Tools VRPTW), `app/routers/` (`/health`, `POST /optimize`), `app/config.py` (env settings).
