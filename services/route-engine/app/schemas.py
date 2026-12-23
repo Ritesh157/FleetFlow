@@ -88,6 +88,8 @@ class OptimizeResponse(BaseModel):
     route: list[RouteStop]
     cost: RouteCost
     solver: Literal["ortools", "greedy", "last_known_good"]
+    # Stops that could not be served (unreachable time window or over capacity).
+    unassigned: list[str] = Field(default_factory=list)
 
 
 class HealthResponse(BaseModel):
