@@ -37,18 +37,22 @@ def _utc(dt: datetime) -> datetime:
     return dt.replace(tzinfo=UTC) if dt.tzinfo is None else dt.astimezone(UTC)
 
 
+def resolve_departure(req: OptimizeRequest) -> datetime:
+    """Explicit `depart_at`, else the earliest window start, else now (UTC)."""
+    if req.depart_at:
+        return _utc(req.depart_at)
+    windows = [s.time_window for s in req.stops if s.time_window]
+    if windows:
+        return min(_utc(w.start) for w in windows)
+    return datetime.now(UTC).replace(second=0, microsecond=0)
+
+
 def solve(req: OptimizeRequest, time_limit_s: int = DEFAULT_TIME_LIMIT_S) -> OptimizeResponse:
     stops = req.stops
     n = len(stops)
     points = [req.vehicle.start_location] + [s.location for s in stops]  # node 0 = depot
 
-    windows = [s.time_window for s in stops if s.time_window]
-    if req.depart_at:
-        depart = _utc(req.depart_at)
-    elif windows:
-        depart = min(_utc(w.start) for w in windows)
-    else:
-        depart = datetime.now(UTC).replace(second=0, microsecond=0)
+    depart = resolve_departure(req)
 
     def minutes(dt: datetime) -> int:
         return math.floor((_utc(dt) - depart).total_seconds() / 60)
