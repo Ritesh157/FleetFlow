@@ -4,24 +4,10 @@ import pytest
 
 from app import fallback
 from app.fallback import greedy_solve, solve_with_fallback
-from app.schemas import OptimizeRequest
 from app.solver import SolverError
+from tests.helpers import make_request, pt
 
-DEPOT = {"type": "Point", "coordinates": [77.2090, 28.6139]}
-VEHICLE = {"id": "v1", "capacityKg": 1000, "startLocation": DEPOT}
-
-
-def pt(lng: float, lat: float = 28.6139) -> dict[str, Any]:
-    return {"type": "Point", "coordinates": [lng, lat]}
-
-
-def make(stops: list[dict[str, Any]], **kw: Any) -> OptimizeRequest:
-    return OptimizeRequest.model_validate({"stops": stops, "vehicle": VEHICLE, **kw})
-
-
-@pytest.fixture(autouse=True)
-def _clean_store() -> None:
-    fallback.store.clear()
+make = make_request
 
 
 def boom(*_: Any, **__: Any) -> Any:

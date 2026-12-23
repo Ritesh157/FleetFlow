@@ -16,3 +16,9 @@ testpaths = ["tests"]
 [[tool.mypy.overrides]]
 module = ["ortools.*"]
 ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["app"]
+
+[tool.coverage.report]
+show_missing = true
