@@ -190,3 +190,14 @@ class ParseConstraintsResponse(BaseModel):
     rules: list[ConstraintRule]
     # Sentences the model could not map, plus rules dropped by validation.
     unparsed: list[str] = Field(default_factory=list)
+
+
+class SummarizeRouteRequest(BaseModel):
+    stops: list[Stop] = Field(default_factory=list, max_length=500)
+    result: OptimizeResponse
+
+
+class SummarizeRouteResponse(BaseModel):
+    summary: str
+    # "llm" = written by the model; "template" = deterministic fallback text.
+    source: Literal["llm", "template"]
