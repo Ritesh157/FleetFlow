@@ -96,3 +96,97 @@ class HealthResponse(BaseModel):
     status: Literal["ok"]
     service: str
     version: str
+
+
+# --- Free-text constraint parsing (P6-2) ---------------------------------------------------
+
+_HHMM = r"^([01]\d|2[0-3]):[0-5]\d$"
+
+
+class TimeWindowParams(BaseModel):
+    start: str | None = Field(default=None, pattern=_HHMM)
+    end: str | None = Field(default=None, pattern=_HHMM)
+
+    @model_validator(mode="after")
+    def _one_bound(self) -> "TimeWindowParams":
+        if self.start is None and self.end is None:
+            raise ValueError("time_window needs a start or an end")
+        if self.start and self.end and self.end <= self.start:
+            raise ValueError("time_window end must be after start")
+        return self
+
+
+class PriorityParams(BaseModel):
+    priority: Priority
+
+
+class ServiceTimeParams(BaseModel):
+    minutes: int = Field(ge=0, le=600)
+
+
+class DescriptionParams(BaseModel):
+    description: str = Field(min_length=1)
+
+
+class OtherParams(BaseModel):
+    text: str = Field(min_length=1)
+
+
+class TimeWindowRule(BaseModel):
+    type: Literal["time_window"]
+    stop_id: str = Field(min_length=1)
+    params: TimeWindowParams
+
+
+class PriorityRule(BaseModel):
+    type: Literal["priority"]
+    stop_id: str = Field(min_length=1)
+    params: PriorityParams
+
+
+class ServiceTimeRule(BaseModel):
+    type: Literal["service_time"]
+    stop_id: str | None = None
+    params: ServiceTimeParams
+
+
+class AvoidAreaRule(BaseModel):
+    type: Literal["avoid_area"]
+    stop_id: str | None = None
+    params: DescriptionParams
+
+
+class VehicleRestrictionRule(BaseModel):
+    type: Literal["vehicle_restriction"]
+    stop_id: str | None = None
+    params: DescriptionParams
+
+
+class OtherRule(BaseModel):
+    type: Literal["other"]
+    stop_id: str | None = None
+    params: OtherParams
+
+
+ConstraintRule = Annotated[
+    TimeWindowRule
+    | PriorityRule
+    | ServiceTimeRule
+    | AvoidAreaRule
+    | VehicleRestrictionRule
+    | OtherRule,
+    Field(discriminator="type"),
+]
+
+
+class ParseConstraintsRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=4000)
+    stop_ids: list[str] = Field(default_factory=list, max_length=500, alias="stopIds")
+
+    model_config = ConfigDict(populate_by_name=True)
+
+
+class ParseConstraintsResponse(BaseModel):
+    rules: list[ConstraintRule]
+    # Sentences the model could not map, plus rules dropped by validation.
+    unparsed: list[str] = Field(default_factory=list)

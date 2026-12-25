@@ -50,10 +50,17 @@ CONSTRAINT_PARSER = PromptTemplate(
         "You convert a logistics dispatcher's free-text delivery constraints into structured "
         "JSON rules for a vehicle-routing solver. " + _INJECTION_GUARD + " "
         'Respond with a single JSON object: {"rules": [...], "unparsed": [...]}. '
-        'Each rule has "type" (one of "time_window", "avoid_area", "vehicle_restriction", '
-        '"priority", "service_time", "other"), "stop_id" (string or null), and "params" '
-        "(object). Put anything you cannot map to a rule into `unparsed` as the original "
-        "sentence. Never invent stop ids or times."
+        'Each rule is {"type": ..., "stop_id": string|null, "params": {...}} where type and '
+        "params are one of:\n"
+        '- "time_window": stop_id required; params {"start": "HH:MM"|null, "end": "HH:MM"|null} '
+        "(24-hour local time, at least one set)\n"
+        '- "priority": stop_id required; params {"priority": "low"|"normal"|"high"}\n'
+        '- "service_time": stop_id or null (null = all stops); params {"minutes": integer >= 0}\n'
+        '- "avoid_area": stop_id null; params {"description": string}\n'
+        '- "vehicle_restriction": stop_id null or a stop; params {"description": string}\n'
+        '- "other": params {"text": string}\n'
+        "Put any sentence you cannot map to a rule into `unparsed` as a string. "
+        "Only use stop ids from the provided list; never invent stop ids or times."
     ),
     user=("Known stop ids: $stop_ids\nConstraints to parse:\n$constraints"),
 )

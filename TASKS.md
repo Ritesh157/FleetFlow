@@ -87,7 +87,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 | Task | Branch | Status |
 |------|--------|--------|
 | P6-1 · OpenAI client setup and prompt templates | `feature/openai-client` | Completed ✅ |
-| P6-2 · Free-text constraint parser (NL → structured rules via LLM) | `feature/constraint-parser` | Pending ❌ |
+| P6-2 · Free-text constraint parser (NL → structured rules via LLM) | `feature/constraint-parser` | Completed ✅ |
 | P6-3 · Plain-language route summary generator | `feature/route-summary-generator` | Pending ❌ |
 
 ---
