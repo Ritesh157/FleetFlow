@@ -59,3 +59,6 @@ Thumbs.db
 
 # Private notes, never committed
 /internal/
+
+# Private mentor docs, never committed
+/Internal_Docs/
