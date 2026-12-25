@@ -10,4 +10,4 @@ pytest                        # add --cov for coverage
 ruff check . && mypy .
 ```
 
-Layout: `main.py` (app), `app/schemas.py` (Pydantic models), `app/solver.py` (OR-Tools VRPTW), `app/fallback.py` (greedy + last-known-good fallback chain), `app/routers/` (`/health`, `POST /optimize`), `app/config.py` (env settings).
+Layout: `main.py` (app), `app/schemas.py` (Pydantic models), `app/solver.py` (OR-Tools VRPTW), `app/fallback.py` (greedy + last-known-good fallback chain), `app/routers/` (`/health`, `POST /optimize`), `app/llm/` (OpenAI client + prompt templates), `app/config.py` (env settings).
