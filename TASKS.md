@@ -99,7 +99,7 @@ Sub-tasks in the same phase that do not share files can be open at the same time
 
 | Task | Branch | Status |
 |------|--------|--------|
-| P7-1 · Express app skeleton, error handler, request-id middleware | `feature/api-scaffold` | Pending ❌ |
+| P7-1 · Express app skeleton, error handler, request-id middleware | `feature/api-scaffold` | Completed ✅ |
 | P7-2 · Company, user, vehicle, and driver CRUD endpoints | `feature/api-company-users` | Pending ❌ |
 | P7-3 · BullMQ job queue setup and worker process | `feature/bullmq-queue-worker` | Pending ❌ |
 | P7-4 · Route generation async API (`POST /routes/generate` → job id; `GET /routes/:id` poll) | `feature/api-route-generation` | Pending ❌ |
