@@ -50,7 +50,19 @@ paths:
       summary: Check that the API is running
       security: []
       responses:
-        '200': { description: The API is healthy }
+        '200':
+          description: The API is healthy
+          headers:
+            X-Request-Id:
+              description: Unique id of this request. Send your own X-Request-Id to reuse it.
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, enum: [ok] }
         '4XX': { $ref: '#/components/responses/Error' }
         default: { $ref: '#/components/responses/Error' }
 
@@ -445,6 +457,9 @@ components:
         details:
           type: object
           additionalProperties: true
+        requestId:
+          type: string
+          description: Same value as the X-Request-Id response header. Quote it when reporting a problem.
 
     TokenPair:
       type: object
