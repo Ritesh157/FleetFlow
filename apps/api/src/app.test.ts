@@ -52,3 +52,22 @@ describe('body parsing errors', () => {
     expect(res.body.code).toBe('PAYLOAD_TOO_LARGE');
   });
 });
+
+describe('company, user, vehicle and driver endpoints', () => {
+  const logger: Logger = { info: jest.fn(), error: jest.fn() };
+  const tokens = { verifyAccess: jest.fn() };
+
+  it('is left unmounted unless `crud` is given', async () => {
+    const { app } = setup();
+    await request(app).get('/api/v1/vehicles').expect(404);
+  });
+
+  it.each(['companies/' + 'a'.repeat(24), 'users', 'vehicles', 'drivers'])(
+    'mounts /api/v1/%s behind authentication',
+    async (path) => {
+      const app = createApp({ logger, crud: { tokens } });
+      const res = await request(app).get(`/api/v1/${path}`).expect(401);
+      expect(res.body.code).toBe('UNAUTHENTICATED');
+    },
+  );
+});

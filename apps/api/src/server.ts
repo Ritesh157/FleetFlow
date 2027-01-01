@@ -36,6 +36,7 @@ async function main(): Promise<void> {
   });
   const app = createApp({
     logger,
+    crud: { tokens },
     googleAuth: {
       google: createGoogleClient(googleConfig),
       tokens,
