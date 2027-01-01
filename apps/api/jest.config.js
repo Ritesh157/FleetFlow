@@ -8,5 +8,14 @@ module.exports = {
       { jsc: { parser: { syntax: 'typescript' }, target: 'es2022' }, module: { type: 'commonjs' } },
     ],
   },
-  collectCoverageFrom: ['src/auth/**/*.ts', 'src/http/**/*.ts', 'src/app.ts', '!src/**/*.test.ts'],
+  collectCoverageFrom: [
+    'src/auth/**/*.ts',
+    'src/http/**/*.ts',
+    'src/companies/**/*.ts',
+    'src/users/**/*.ts',
+    'src/vehicles/**/*.ts',
+    'src/drivers/**/*.ts',
+    'src/app.ts',
+    '!src/**/*.test.ts',
+  ],
 };

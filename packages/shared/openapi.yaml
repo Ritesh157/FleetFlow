@@ -1,6 +1,7 @@
 # FleetFlow API contract.
-# This is a skeleton: paths, methods, auth and the error shape are defined here.
-# Request and response schemas are added by the task that implements each endpoint.
+# Paths, methods, auth and the error shape are defined here.
+# Request and response schemas are added by the task that implements each endpoint
+# (companies, users, vehicles and drivers are done; the rest are still stubs).
 openapi: 3.1.0
 
 info:
@@ -155,37 +156,37 @@ paths:
               schema: { $ref: '#/components/schemas/TokenPair' }
         '4XX': { $ref: '#/components/responses/Error' }
 
-  /companies:
-    post:
-      tags: [companies]
-      operationId: createCompany
-      summary: Create a company
-      responses:
-        '201': { description: Company created }
-        '4XX': { $ref: '#/components/responses/Error' }
   /companies/{id}:
     parameters:
       - $ref: '#/components/parameters/Id'
     get:
       tags: [companies]
       operationId: getCompany
-      summary: Get a company
+      summary: Get your company
+      description: Any role. Any id other than the caller's own company answers 404.
       responses:
-        '200': { description: The company }
+        '200':
+          description: The company
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Company' }
         '4XX': { $ref: '#/components/responses/Error' }
     patch:
       tags: [companies]
       operationId: updateCompany
       summary: Update company settings
+      description: Admin only. Creating and deleting companies is not offered.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCompany' }
       responses:
-        '200': { description: Company updated }
-        '4XX': { $ref: '#/components/responses/Error' }
-    delete:
-      tags: [companies]
-      operationId: deleteCompany
-      summary: Delete a company
-      responses:
-        '204': { description: Company deleted }
+        '200':
+          description: Company updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Company' }
         '4XX': { $ref: '#/components/responses/Error' }
 
   /users:
@@ -193,15 +194,38 @@ paths:
       tags: [users]
       operationId: listUsers
       summary: List users
+      description: Admin and dispatcher.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: role
+          in: query
+          schema: { $ref: '#/components/schemas/UserRole' }
       responses:
-        '200': { description: Users in the company }
+        '200':
+          description: Users in the company
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/UserPage' }
         '4XX': { $ref: '#/components/responses/Error' }
     post:
       tags: [users]
       operationId: createUser
       summary: Create a user
+      description: >-
+        Admin only. The user signs in with Google using this email; no password is set.
+        409 if the email is already used by any company.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateUser' }
       responses:
-        '201': { description: User created }
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
         '4XX': { $ref: '#/components/responses/Error' }
   /users/{id}:
     parameters:
@@ -210,20 +234,40 @@ paths:
       tags: [users]
       operationId: getUser
       summary: Get a user
+      description: Admin and dispatcher.
       responses:
-        '200': { description: The user }
+        '200':
+          description: The user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
         '4XX': { $ref: '#/components/responses/Error' }
     patch:
       tags: [users]
       operationId: updateUser
       summary: Update a user
+      description: >-
+        Admin only. You cannot change your own role (403), and a user who has a driver profile
+        cannot change role (409).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateUser' }
       responses:
-        '200': { description: User updated }
+        '200':
+          description: User updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
         '4XX': { $ref: '#/components/responses/Error' }
     delete:
       tags: [users]
       operationId: deleteUser
       summary: Delete a user
+      description: >-
+        Admin only. Also deletes the user's driver profile. You cannot delete yourself (403), or a
+        driver who is on an active route (409).
       responses:
         '204': { description: User deleted }
         '4XX': { $ref: '#/components/responses/Error' }
@@ -233,15 +277,36 @@ paths:
       tags: [vehicles]
       operationId: listVehicles
       summary: List vehicles
+      description: Any role. Retired vehicles are hidden unless includeInactive=true.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: includeInactive
+          in: query
+          schema: { type: boolean, default: false }
       responses:
-        '200': { description: Vehicles in the company }
+        '200':
+          description: Vehicles in the company
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/VehiclePage' }
         '4XX': { $ref: '#/components/responses/Error' }
     post:
       tags: [vehicles]
       operationId: createVehicle
       summary: Create a vehicle
+      description: Admin and dispatcher. 409 if the plate number is already used in the company.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateVehicle' }
       responses:
-        '201': { description: Vehicle created }
+        '201':
+          description: Vehicle created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vehicle' }
         '4XX': { $ref: '#/components/responses/Error' }
   /vehicles/{id}:
     parameters:
@@ -250,22 +315,42 @@ paths:
       tags: [vehicles]
       operationId: getVehicle
       summary: Get a vehicle
+      description: Any role.
       responses:
-        '200': { description: The vehicle }
+        '200':
+          description: The vehicle
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vehicle' }
         '4XX': { $ref: '#/components/responses/Error' }
     patch:
       tags: [vehicles]
       operationId: updateVehicle
       summary: Update a vehicle
+      description: >-
+        Admin and dispatcher. Setting isActive to false unassigns the vehicle from any driver.
+        Send null for capacityM3 to clear it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateVehicle' }
       responses:
-        '200': { description: Vehicle updated }
+        '200':
+          description: Vehicle updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Vehicle' }
         '4XX': { $ref: '#/components/responses/Error' }
     delete:
       tags: [vehicles]
       operationId: deleteVehicle
-      summary: Delete a vehicle
+      summary: Retire a vehicle
+      description: >-
+        Admin and dispatcher. A soft delete: the vehicle is kept with isActive=false, because
+        routes may refer to it, and is unassigned from any driver.
       responses:
-        '204': { description: Vehicle deleted }
+        '204': { description: Vehicle retired }
         '4XX': { $ref: '#/components/responses/Error' }
 
   /drivers:
@@ -273,15 +358,39 @@ paths:
       tags: [drivers]
       operationId: listDrivers
       summary: List drivers
+      description: Admin and dispatcher.
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/Limit'
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/DriverStatus' }
       responses:
-        '200': { description: Drivers in the company }
+        '200':
+          description: Drivers in the company
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DriverPage' }
         '4XX': { $ref: '#/components/responses/Error' }
     post:
       tags: [drivers]
       operationId: createDriver
       summary: Create a driver profile
+      description: >-
+        Admin and dispatcher. userId must be a user with the driver role in the company (400
+        otherwise), and vehicleId an active vehicle in the company. 409 if the user already has a
+        profile.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateDriver' }
       responses:
-        '201': { description: Driver created }
+        '201':
+          description: Driver created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Driver' }
         '4XX': { $ref: '#/components/responses/Error' }
   /drivers/{id}:
     parameters:
@@ -290,20 +399,38 @@ paths:
       tags: [drivers]
       operationId: getDriver
       summary: Get a driver
+      description: >-
+        Admin and dispatcher, or a driver reading their own profile. Another driver's profile
+        answers 404.
       responses:
-        '200': { description: The driver }
+        '200':
+          description: The driver
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Driver' }
         '4XX': { $ref: '#/components/responses/Error' }
     patch:
       tags: [drivers]
       operationId: updateDriver
       summary: Update a driver
+      description: Admin and dispatcher. Send null for phone or vehicleId to clear it.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateDriver' }
       responses:
-        '200': { description: Driver updated }
+        '200':
+          description: Driver updated
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Driver' }
         '4XX': { $ref: '#/components/responses/Error' }
     delete:
       tags: [drivers]
       operationId: deleteDriver
       summary: Delete a driver profile
+      description: Admin and dispatcher. 409 while the driver is on an active route.
       responses:
         '204': { description: Driver deleted }
         '4XX': { $ref: '#/components/responses/Error' }
@@ -432,6 +559,15 @@ components:
       description: MongoDB ObjectId
       schema: { $ref: '#/components/schemas/ObjectId' }
 
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+
   responses:
     Error:
       description: Request failed
@@ -460,6 +596,166 @@ components:
         requestId:
           type: string
           description: Same value as the X-Request-Id response header. Quote it when reporting a problem.
+
+    Timestamps:
+      type: object
+      properties:
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+
+    UserRole:
+      type: string
+      enum: [admin, dispatcher, driver]
+
+    DriverStatus:
+      type: string
+      enum: [available, on_route, off_duty]
+
+    Company:
+      allOf:
+        - $ref: '#/components/schemas/Timestamps'
+        - type: object
+          required: [_id, name]
+          properties:
+            _id: { $ref: '#/components/schemas/ObjectId' }
+            name: { type: string }
+
+    UpdateCompany:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+
+    User:
+      allOf:
+        - $ref: '#/components/schemas/Timestamps'
+        - type: object
+          required: [_id, companyId, name, email, role]
+          properties:
+            _id: { $ref: '#/components/schemas/ObjectId' }
+            companyId: { $ref: '#/components/schemas/ObjectId' }
+            name: { type: string }
+            email: { type: string, format: email }
+            role: { $ref: '#/components/schemas/UserRole' }
+
+    CreateUser:
+      type: object
+      additionalProperties: false
+      required: [name, email, role]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email, description: Stored lower-case }
+        role: { $ref: '#/components/schemas/UserRole' }
+
+    UpdateUser:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email }
+        role: { $ref: '#/components/schemas/UserRole' }
+
+    Vehicle:
+      allOf:
+        - $ref: '#/components/schemas/Timestamps'
+        - type: object
+          required: [_id, companyId, name, plateNumber, capacityKg, isActive]
+          properties:
+            _id: { $ref: '#/components/schemas/ObjectId' }
+            companyId: { $ref: '#/components/schemas/ObjectId' }
+            name: { type: string }
+            plateNumber: { type: string, description: Stored upper-case }
+            capacityKg: { type: number }
+            capacityM3: { type: number }
+            isActive: { type: boolean }
+
+    CreateVehicle:
+      type: object
+      additionalProperties: false
+      required: [name, plateNumber, capacityKg]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        plateNumber: { type: string, minLength: 1, maxLength: 20 }
+        capacityKg: { type: number, exclusiveMinimum: 0, maximum: 1000000 }
+        capacityM3: { type: number, exclusiveMinimum: 0, maximum: 10000 }
+
+    UpdateVehicle:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        plateNumber: { type: string, minLength: 1, maxLength: 20 }
+        capacityKg: { type: number, exclusiveMinimum: 0, maximum: 1000000 }
+        capacityM3: { type: [number, 'null'], exclusiveMinimum: 0, maximum: 10000 }
+        isActive: { type: boolean }
+
+    Driver:
+      allOf:
+        - $ref: '#/components/schemas/Timestamps'
+        - type: object
+          required: [_id, companyId, userId, status]
+          properties:
+            _id: { $ref: '#/components/schemas/ObjectId' }
+            companyId: { $ref: '#/components/schemas/ObjectId' }
+            userId: { $ref: '#/components/schemas/ObjectId' }
+            phone: { type: string }
+            status: { $ref: '#/components/schemas/DriverStatus' }
+            vehicleId: { $ref: '#/components/schemas/ObjectId' }
+
+    CreateDriver:
+      type: object
+      additionalProperties: false
+      required: [userId]
+      properties:
+        userId: { $ref: '#/components/schemas/ObjectId' }
+        phone: { type: string, minLength: 3, maxLength: 30 }
+        status: { $ref: '#/components/schemas/DriverStatus' }
+        vehicleId: { $ref: '#/components/schemas/ObjectId' }
+
+    UpdateDriver:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        phone: { type: [string, 'null'], minLength: 3, maxLength: 30 }
+        status: { $ref: '#/components/schemas/DriverStatus' }
+        vehicleId: { oneOf: [{ $ref: '#/components/schemas/ObjectId' }, { type: 'null' }] }
+
+    UserPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/User' }
+        total: { type: integer, description: Matches across all pages }
+        page: { type: integer }
+        limit: { type: integer }
+
+    VehiclePage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Vehicle' }
+        total: { type: integer, description: Matches across all pages }
+        page: { type: integer }
+        limit: { type: integer }
+
+    DriverPage:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Driver' }
+        total: { type: integer, description: Matches across all pages }
+        page: { type: integer }
+        limit: { type: integer }
 
     TokenPair:
       type: object

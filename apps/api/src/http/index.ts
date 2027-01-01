@@ -1,6 +1,11 @@
 export { createErrorHandler, notFoundHandler } from './error-handler';
-export { badRequest, HttpError, notFound } from './errors';
+export { badRequest, conflict, HttpError, isDuplicateKeyError, notFound } from './errors';
 export { createHealthRouter } from './health';
 export { createLogger, silentLogger } from './logger';
 export type { Logger } from './logger';
+export { paginationQuery, skipFor } from './pagination';
+export type { Page, PaginationQuery } from './pagination';
 export { REQUEST_ID_HEADER, requestId } from './request-id';
+export { actorOf } from './request-context';
+export type { Actor } from './request-context';
+export { idOf, idParams, objectId, parse } from './validate';
